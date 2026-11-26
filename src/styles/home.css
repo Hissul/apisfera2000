@@ -4,7 +4,7 @@
 }
 
 .home-shell {
-  width: min(100% - 48px, 1320px);
+  width: min(100% - 64px, 1216px);
   margin-inline: auto;
 }
 
@@ -609,7 +609,7 @@
 
 @media (max-width: 760px) {
   .home-shell {
-    width: min(100% - 40px, 1320px);
+    width: min(100% - 40px, 1216px);
   }
 
   .home-hero {

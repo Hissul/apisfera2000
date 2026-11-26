@@ -28,10 +28,19 @@ export function ProductCatalogue() {
 
   return (
     <section className="catalogue-page" aria-labelledby="catalogue-title">
-      <Container className="catalogue-page__container">
-        <div className="catalogue-page__intro">
-          <h1 id="catalogue-title">Каталог продукции</h1>
-          <p>
+      <Container>
+        <div>
+          <span
+            aria-hidden="true"
+            className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
+          />
+          <h1
+            id="catalogue-title"
+            className="text-3xl font-semibold tracking-tight text-brand-bronze sm:text-4xl"
+          >
+            Каталог продукции
+          </h1>
+          <p className="mt-6 max-w-2xl text-base leading-8 text-brand-graphite sm:text-lg">
             Препараты и кормовая добавка для пчеловодства, представленные
             компанией «Аписфера 2000».
           </p>
@@ -55,7 +64,7 @@ export function ProductCatalogue() {
               <CatalogueProductCard
                 key={product.slug}
                 product={product}
-                imageLoading={index === 0 ? "eager" : "lazy"}
+                imageLoading={index < 2 ? "eager" : "lazy"}
               />
             ))}
           </ul>

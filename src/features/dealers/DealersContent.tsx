@@ -40,7 +40,7 @@ export function DealersContent() {
           <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
             Интернет-магазины
           </h2>
-          <ul className="mt-8 grid auto-rows-fr gap-4 md:grid-cols-2">
+          <ul className="mt-8 grid gap-4 md:grid-cols-2">
             {onlineStores.map((store) => (
               <li key={store.id}>
                 <DealerCard {...store} variant="online" />

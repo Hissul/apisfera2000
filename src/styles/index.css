@@ -55,6 +55,10 @@ body {
   font-family: Manrope, "Segoe UI", sans-serif;
 }
 
+main h1 {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
 .footer-wordmark {
   font-family: "Playfair Display", Georgia, serif;
 }

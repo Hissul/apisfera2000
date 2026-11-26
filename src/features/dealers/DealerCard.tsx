@@ -38,7 +38,7 @@ export function DealerCard({
   ) : null;
 
   return (
-    <article className={`flex h-full flex-col rounded-2xl border border-brand-bronze/15 bg-brand-white p-5 ${variant === "online" ? "sm:p-6" : ""}`}>
+    <article className={`flex h-full flex-col rounded-2xl border border-brand-bronze/15 bg-brand-white p-5 ${variant === "online" ? "pb-4 sm:p-6 sm:pb-4" : ""}`}>
       {location && (
         <p className="mb-2 text-sm font-semibold text-brand-bronze">
           {location}
@@ -66,7 +66,7 @@ export function DealerCard({
       )}
 
       {variant === "online" ? (
-        <div className="mt-auto pt-6">
+        <div className="mt-auto pt-3">
           {storePhones.length > 0 ? (
             <ul className="flex min-h-11 flex-nowrap items-center gap-2">
               {storePhones.map((phone) => (
@@ -85,7 +85,7 @@ export function DealerCard({
           ) : phoneText && (
             <p className="min-h-11 text-sm text-brand-graphite">{phoneText}</p>
           )}
-          <div className="mt-2 flex min-h-11 items-center">{websiteLink}</div>
+          {websiteLink && <div className="flex min-h-11 items-center">{websiteLink}</div>}
         </div>
       ) : (
         <>

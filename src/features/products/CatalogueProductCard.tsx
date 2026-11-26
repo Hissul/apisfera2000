@@ -37,17 +37,14 @@ export function CatalogueProductCard({ product, imageLoading }: CatalogueProduct
             <h2>{product.name}</h2>
             {product.description && <p className="catalogue-card__description">{product.description}</p>}
             {product.purpose && (
-              <div className="catalogue-card__purpose">
-                <span>Назначение</span>
-                <p>{product.purpose}</p>
-              </div>
+              <p className="catalogue-card__purpose">{product.purpose}</p>
             )}
           </div>
           <div className="catalogue-card__bottom">
             <span className="catalogue-card__price">Цена по запросу</span>
             <Link
               to={`/catalogue/${product.slug}`}
-              aria-label={`Подробнее о препарате ${product.name}`}
+              aria-label={`Подробнее о продукте ${product.name}`}
             >
               Подробнее <ArrowUpRight aria-hidden="true" size={19} />
             </Link>
