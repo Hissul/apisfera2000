@@ -35,6 +35,7 @@ export type Product = {
   readonly purpose: string | null;
   readonly purposeCategoryIds: readonly ProductPurposeId[] | null;
   readonly description: string | null;
+  readonly keyFact: { readonly label: string; readonly value: string } | null;
   readonly composition: string | null;
   readonly application: string | null;
   readonly image: ProductImage | null;

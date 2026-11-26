@@ -55,7 +55,8 @@ body {
   font-family: Manrope, "Segoe UI", sans-serif;
 }
 
-main h1 {
+main h1,
+.display-font {
   font-family: "Playfair Display", Georgia, serif;
 }
 

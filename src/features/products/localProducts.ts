@@ -92,6 +92,7 @@ export const localProducts: readonly Product[] = [
     purpose: "Для лечения варроатоза и акарапидоза пчёл.",
     purposeCategoryIds: ["varroatosis", "acarapidosis"],
     description: "Термовозгонные шнуры для аэрозольного применения.",
+    keyFact: { label: "Действующее вещество", value: "Амитраз" },
     composition:
       "Действующее вещество — амитраз; в инструкции также указаны калий азотнокислый и о-ксилол.",
     application:
@@ -122,6 +123,10 @@ export const localProducts: readonly Product[] = [
     purpose: "Для стимуляции развития пчелиных семей.",
     purposeCategoryIds: ["family-development"],
     description: "Кормовая добавка для пчёл в форме порошка.",
+    keyFact: {
+      label: "Основные компоненты",
+      value: "Калий фосфорнокислый, магний сернокислый, кобальт хлористый",
+    },
     composition:
       "Калий фосфорнокислый — 25%, магний сернокислый — 36%, кобальт хлористый — 1,2%, сахароза — до 100% (по PDF-инструкции).",
     application:
@@ -149,6 +154,7 @@ export const localProducts: readonly Product[] = [
     purpose: "Для лечения варроатоза и акарапидоза пчёл.",
     purposeCategoryIds: ["varroatosis", "acarapidosis"],
     description: "Гель для наружного применения в кислотопроницаемых пакетах.",
+    keyFact: { label: "Действующее вещество", value: "Муравьиная кислота (85%)" },
     composition:
       "Действующее вещество — муравьиная кислота (85%); вспомогательный компонент — натрий-карбоксиметилцеллюлоза.",
     application:
@@ -180,6 +186,7 @@ export const localProducts: readonly Product[] = [
     purpose: "Для лечения варроатоза пчёл.",
     purposeCategoryIds: ["varroatosis"],
     description: "Раствор для наружного применения.",
+    keyFact: { label: "Действующее вещество", value: "Амитраз (12,5%)" },
     composition:
       "Действующее вещество — амитраз (12,5%). В инструкции также указаны эфирное масло чабреца, неонол и ксилол.",
     application:
@@ -210,6 +217,10 @@ export const localProducts: readonly Product[] = [
     purpose: "Для лечения варроатоза пчёл.",
     purposeCategoryIds: ["varroatosis"],
     description: "Пластины из древесного шпона для размещения в улье.",
+    keyFact: {
+      label: "Действующие вещества",
+      value: "Флувалинат — 80 мг, амитраз — 5 мг на одну пластину",
+    },
     composition:
       "На одну пластину: флувалинат — 80 мг, амитраз — 5 мг. В инструкции также указаны пихтовое масло, диметилсульфоксид и древесный шпон.",
     application:

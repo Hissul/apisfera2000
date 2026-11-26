@@ -109,7 +109,7 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
     ? (showcaseImages[product.slug as keyof typeof showcaseImages] ?? product.image)
     : null;
   const hasProductFacts = Boolean(
-    product.purpose || product.composition || product.application,
+    product.composition || product.application,
   );
 
   return (
@@ -132,8 +132,23 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
             <span aria-current="page">{product.name}</span>
           </nav>
 
-          <div className="mt-8 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
-            <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl border border-brand-bronze/15 bg-brand-white">
+          <div className="mt-8 max-w-4xl sm:mt-10">
+            <span
+              aria-hidden="true"
+              className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
+            />
+            <h1 className="text-5xl font-medium tracking-tight text-brand-bronze sm:text-6xl lg:text-7xl">
+              {product.name}
+            </h1>
+            {product.description && (
+              <p className="mt-5 max-w-3xl text-lg leading-8 text-brand-graphite sm:text-xl">
+                {product.description}
+              </p>
+            )}
+          </div>
+
+          <div className="mt-8 grid items-center gap-10 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:gap-14">
+            <div className="flex min-h-[300px] items-center justify-center sm:min-h-[420px]">
               {detailImage ? (
                 <img
                   src={detailImage.src}
@@ -143,7 +158,7 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
                   loading="eager"
                   fetchPriority="high"
                   decoding="async"
-                  className="h-full w-full object-contain p-6 sm:p-8"
+                  className="max-h-[440px] w-full max-w-[600px] object-contain mix-blend-multiply"
                 />
               ) : (
                 <ImageIcon
@@ -155,31 +170,46 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
               )}
             </div>
 
-            <div>
-              <span
-                aria-hidden="true"
-                className="mb-5 block h-1 w-9 rounded-full bg-brand-gold"
-              />
-              <h1 className="text-3xl font-semibold tracking-tight text-brand-bronze sm:text-4xl">
-                {product.name}
-              </h1>
-              {product.description && (
-                <p className="mt-5 text-lg leading-8 text-brand-graphite">
-                  {product.description}
-                </p>
+            <div className="min-w-0">
+              {(product.purpose || product.keyFact) && (
+                <dl className="divide-y divide-brand-bronze/20 border-y border-brand-bronze/20">
+                  {product.purpose && (
+                    <div className="py-5 sm:py-6">
+                      <dt className="text-xs font-bold tracking-widest text-brand-bronze uppercase">
+                        Назначение
+                      </dt>
+                      <dd className="mt-2 text-base leading-7 text-brand-graphite sm:text-lg">
+                        {product.purpose}
+                      </dd>
+                    </div>
+                  )}
+                  {product.keyFact && (
+                    <div className="py-5 sm:py-6">
+                      <dt className="text-xs font-bold tracking-widest text-brand-bronze uppercase">
+                        {product.keyFact.label}
+                      </dt>
+                      <dd className="mt-2 text-base leading-7 text-brand-graphite sm:text-lg">
+                        {product.keyFact.value}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
               )}
               {(product.instruction || product.video) && (
-                <div className="mt-8 flex flex-wrap gap-3">
+                <div className="mt-7 flex flex-col items-start gap-3">
+                  <h2 className="text-xs font-bold tracking-widest text-brand-bronze uppercase">
+                    Документация
+                  </h2>
                   {product.instruction && (
                     <a
                       href={product.instruction.href}
                       aria-label={`Открыть инструкцию к продукту «${product.name}» (PDF)`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-brand-bronze px-5 text-sm font-semibold text-brand-white motion-safe:transition-colors hover:bg-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite sm:w-72"
+                      className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-brand-bronze px-5 text-sm font-semibold text-brand-white motion-safe:transition-colors hover:bg-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite sm:w-64"
                     >
                       <FileText aria-hidden="true" size={18} />
-                      Открыть инструкцию (PDF)
+                      Инструкция PDF
                     </a>
                   )}
                   {product.video && (
@@ -187,7 +217,7 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
                       ref={videoButtonRef}
                       type="button"
                       onClick={() => setVideoOpen(true)}
-                      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md border border-brand-bronze bg-brand-white px-5 text-sm font-semibold text-brand-bronze motion-safe:transition-colors hover:bg-brand-bronze hover:text-brand-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite sm:w-72"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
                     >
                       <Play aria-hidden="true" size={18} />
                       Смотреть видеоинструкцию
@@ -203,33 +233,30 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
       {hasProductFacts && (
         <section className="bg-brand-white py-14 sm:py-20">
           <Container>
-            <div className="grid gap-5 md:grid-cols-2">
-              {product.purpose && (
-                <div className="rounded-2xl border border-brand-bronze/15 p-6">
-                  <h2 className="text-xl font-semibold text-brand-bronze">
-                    Назначение
-                  </h2>
-                  <p className="mt-3 leading-7 text-brand-graphite">
-                    {product.purpose}
-                  </p>
-                </div>
-              )}
+            <span
+              aria-hidden="true"
+              className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
+            />
+            <h2 className="display-font text-3xl font-medium tracking-tight text-brand-bronze sm:text-4xl">
+              Подробнее о продукте
+            </h2>
+            <div className="mt-8 divide-y divide-brand-bronze/20 border-y border-brand-bronze/20">
               {product.composition && (
-                <div className="rounded-2xl border border-brand-bronze/15 p-6">
-                  <h2 className="text-xl font-semibold text-brand-bronze">
+                <div className="grid gap-3 py-6 sm:grid-cols-[220px_1fr] sm:gap-8 sm:py-8">
+                  <h3 className="text-lg font-semibold text-brand-bronze">
                     Состав
-                  </h2>
-                  <p className="mt-3 leading-7 text-brand-graphite">
+                  </h3>
+                  <p className="max-w-3xl leading-7 text-brand-graphite">
                     {product.composition}
                   </p>
                 </div>
               )}
               {product.application && (
-                <div className="rounded-2xl border border-brand-bronze/15 p-6 md:col-span-2">
-                  <h2 className="text-xl font-semibold text-brand-bronze">
+                <div className="grid gap-3 py-6 sm:grid-cols-[220px_1fr] sm:gap-8 sm:py-8">
+                  <h3 className="text-lg font-semibold text-brand-bronze">
                     Применение
-                  </h2>
-                  <p className="mt-3 leading-7 text-brand-graphite">
+                  </h3>
+                  <p className="max-w-3xl leading-7 text-brand-graphite">
                     {product.application}
                   </p>
                 </div>
@@ -241,45 +268,61 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
 
       <section className="bg-brand-cream py-14 sm:py-20">
         <Container>
-          <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
+          <span
+            aria-hidden="true"
+            className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
+          />
+          <h2 className="display-font text-3xl font-medium tracking-tight text-brand-bronze sm:text-4xl">
             Где приобрести
           </h2>
-          <p className="mt-4 max-w-2xl leading-7 text-brand-graphite">
-            Для вопросов об оптовом приобретении на сайте компании указаны
-            телефоны. Наличие и условия заказа уточняйте напрямую.
-          </p>
-          <ul className="mt-6 flex flex-wrap gap-3">
-            {wholesalePhones.map(({ display, href }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  aria-label={`Позвонить в «Аписферу 2000»: ${display}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-brand-bronze/25 bg-brand-white px-4 py-2 text-sm font-semibold text-brand-bronze hover:border-brand-bronze focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
-                >
-                  <Phone aria-hidden="true" size={17} />
-                  {display}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-6 max-w-2xl leading-7 text-brand-graphite">
-            Список розничных продавцов и интернет-магазинов доступен в разделе
-            «Где купить». Наличие конкретного продукта уточняйте у продавца.
-          </p>
-          <Link
-            to="/gde-kupit"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
-          >
-            Перейти в раздел «Где купить»
-            <ArrowUpRight aria-hidden="true" size={18} />
-          </Link>
+          <div className="mt-9 grid gap-8 lg:grid-cols-2 lg:gap-14">
+            <div>
+              <h3 className="text-lg font-semibold text-brand-bronze">
+                Оптовое приобретение
+              </h3>
+              <p className="mt-3 max-w-lg leading-7 text-brand-graphite">
+                Для вопросов об оптовом приобретении на сайте компании указаны
+                телефоны. Наличие и условия заказа уточняйте напрямую.
+              </p>
+              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1">
+                {wholesalePhones.map(({ display, href }) => (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      aria-label={`Позвонить в «Аписферу 2000»: ${display}`}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
+                    >
+                      <Phone aria-hidden="true" size={17} />
+                      {display}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t border-brand-bronze/20 pt-7 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-14">
+              <h3 className="text-lg font-semibold text-brand-bronze">
+                Розничные продавцы
+              </h3>
+              <p className="mt-3 max-w-lg leading-7 text-brand-graphite">
+                Список розничных продавцов и интернет-магазинов доступен в разделе
+                «Где купить». Наличие конкретного продукта уточняйте у продавца.
+              </p>
+              <Link
+                to="/gde-kupit"
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
+              >
+                Перейти в раздел «Где купить»
+                <ArrowUpRight aria-hidden="true" size={18} />
+              </Link>
+            </div>
+          </div>
         </Container>
       </section>
 
       {relatedProducts.length > 0 && (
         <section className="bg-brand-white py-14 sm:py-20">
           <Container>
-            <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
+            <h2 className="display-font text-3xl font-medium tracking-tight text-brand-bronze sm:text-4xl">
               Связанные продукты
             </h2>
             <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
