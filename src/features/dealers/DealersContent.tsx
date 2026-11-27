@@ -1,14 +1,17 @@
 import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { Container } from "../../components/Container";
-import { DealerCard } from "./DealerCard";
 import { onlineStores } from "./dealerData";
-import { findRetailDealersByLocation } from "./dealerFilters";
+import { findRetailDealers, groupRetailDealers } from "./dealerFilters";
+import { OnlineStoreRow } from "./OnlineStoreRow";
+import { RetailDealerGroup } from "./RetailDealerGroup";
 
 export function DealersContent() {
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const visibleDealers = findRetailDealersByLocation(query);
+  const visibleDealers = findRetailDealers(query);
+  const visibleGroups = groupRetailDealers(visibleDealers);
+  const hasQuery = query.trim().length > 0;
 
   function clearSearch() {
     setQuery("");
@@ -40,10 +43,10 @@ export function DealersContent() {
           <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
             Интернет-магазины
           </h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
+          <ul className="mt-8 border-b border-brand-bronze/25">
             {onlineStores.map((store) => (
               <li key={store.id}>
-                <DealerCard {...store} variant="online" />
+                <OnlineStoreRow {...store} />
               </li>
             ))}
           </ul>
@@ -60,7 +63,7 @@ export function DealersContent() {
               htmlFor="dealer-city-search"
               className="block text-sm font-semibold text-brand-graphite"
             >
-              Поиск по городу или региону
+              Поиск розничных продавцов
             </label>
             <div className="relative mt-2">
               <Search
@@ -74,14 +77,17 @@ export function DealersContent() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Например, Москва"
+                placeholder="Город, регион или продавец"
                 className="min-h-12 w-full rounded-md border border-brand-bronze/30 bg-brand-white py-2 pr-4 pl-11 text-brand-graphite placeholder:text-brand-graphite/70 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand-graphite"
               />
             </div>
           </div>
 
-          {query && (
-            <div className="mt-5">
+          {hasQuery && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p role="status" className="text-sm text-brand-graphite">
+                Найдено: {visibleDealers.length}
+              </p>
               <button
                 type="button"
                 onClick={clearSearch}
@@ -92,18 +98,15 @@ export function DealersContent() {
             </div>
           )}
 
-          {visibleDealers.length ? (
-            <ul className="mt-5 grid auto-rows-fr gap-4 md:grid-cols-2">
-              {visibleDealers.map((dealer) => (
-                <li key={dealer.id}>
-                  <DealerCard {...dealer} />
-                </li>
+          {visibleGroups.length ? (
+            <div className="mt-8 border-b border-brand-bronze/25">
+              {visibleGroups.map((group) => (
+                <RetailDealerGroup key={group.location} group={group} />
               ))}
-            </ul>
+            </div>
           ) : (
-            <p className="mt-5 rounded-2xl border border-brand-bronze/15 bg-brand-white p-6 leading-7 text-brand-graphite">
-              По этому запросу продавцы не найдены. Попробуйте другое название
-              города или региона.
+            <p role="status" className="mt-8 border-t border-brand-bronze/25 py-6 leading-7 text-brand-graphite">
+              По вашему запросу продавцы не найдены
             </p>
           )}
 

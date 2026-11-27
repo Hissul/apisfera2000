@@ -4,6 +4,7 @@ export type RetailDealer = {
   name: string | null;
   address: string | null;
   phoneText: string | null;
+  websiteHref?: string | null;
 };
 
 export const dealersSource = {
