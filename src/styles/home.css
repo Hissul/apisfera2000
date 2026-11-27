@@ -55,6 +55,7 @@
 }
 
 .home-hero {
+  --home-hero-ease: cubic-bezier(0.33, 0, 0.2, 1);
   position: relative;
   display: flex;
   min-height: clamp(580px, 71vh, 760px);
@@ -175,7 +176,8 @@
 }
 
 .home-approach {
-  padding-block: clamp(76px, 8vw, 126px);
+  padding-top: clamp(76px, 8vw, 126px);
+  padding-bottom: clamp(64px, 5.8vw, 92px);
   background: #fff;
 }
 
@@ -756,6 +758,26 @@
   }
 }
 
+@keyframes home-hero-settle {
+  from {
+    transform: scale(1.03);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes home-hero-settle-soft {
+  from {
+    transform: scale(1.015);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
 .home-page [data-reveal] {
   --reveal-distance: var(--home-rise-distance);
   --reveal-duration: var(--home-rise-duration);
@@ -774,6 +796,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .home-hero__image {
+    animation: home-hero-settle 2.6s var(--home-hero-ease) both;
+  }
+
   .home-hero__kicker,
   .home-hero h1,
   .home-hero__description,
@@ -848,6 +874,13 @@
   }
 }
 
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .home-hero__image {
+    animation-name: home-hero-settle-soft;
+    animation-duration: 2.2s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .home-hero__button {
     transition: none;
@@ -857,6 +890,7 @@
     transform: none;
   }
 
+  .home-hero__image,
   .home-hero__kicker,
   .home-hero h1,
   .home-hero__description,
