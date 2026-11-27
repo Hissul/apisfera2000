@@ -1,7 +1,8 @@
 .home-page {
-  --home-rise-distance: 16px;
-  --home-rise-duration: 640ms;
-  --home-rise-ease: cubic-bezier(0.33, 0, 0.2, 1);
+  --home-rise-distance: 10px;
+  --home-rise-duration: 900ms;
+  --home-rise-move: 750ms;
+  --home-rise-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --home-media-distance: 14px;
   --home-media-duration: 820ms;
   overflow: clip;
@@ -615,6 +616,11 @@
 }
 
 @media (max-width: 760px) {
+  .home-page {
+    --home-rise-duration: 800ms;
+    --home-rise-move: 680ms;
+  }
+
   .home-shell {
     width: min(100% - 40px, 1216px);
   }
@@ -746,14 +752,22 @@
   }
 }
 
-@keyframes home-rise {
+@keyframes home-fade {
   from {
     opacity: 0;
-    transform: translate3d(0, var(--home-rise-distance), 0);
   }
 
   to {
     opacity: 1;
+  }
+}
+
+@keyframes home-rise {
+  from {
+    transform: translate3d(0, var(--home-rise-distance), 0);
+  }
+
+  to {
     transform: translate3d(0, 0, 0);
   }
 }
@@ -781,13 +795,23 @@
 .home-page [data-reveal] {
   --reveal-distance: var(--home-rise-distance);
   --reveal-duration: var(--home-rise-duration);
+  --reveal-move: var(--home-rise-move);
+  --reveal-fade-ease: var(--home-rise-ease);
   --reveal-delay: 0ms;
 }
 
 .home-page [data-reveal="media"] {
   --reveal-distance: var(--home-media-distance);
   --reveal-duration: var(--home-media-duration);
+  --reveal-move: var(--home-media-duration);
   --reveal-delay: 40ms;
+}
+
+.home-page .home-story__copy,
+.home-page .home-science__copy {
+  --reveal-distance: 12px;
+  --reveal-duration: 1050ms;
+  --reveal-fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .home-page .home-products__showcase,
@@ -805,19 +829,21 @@
   .home-hero__description,
   .home-hero__actions,
   .home-hero__footnote {
-    animation: home-rise var(--home-rise-duration) var(--home-rise-ease) backwards;
+    animation:
+      home-fade var(--home-rise-duration) var(--home-rise-ease) backwards,
+      home-rise var(--home-rise-move) var(--home-rise-ease) backwards;
   }
 
   .home-hero h1 {
-    animation-delay: 80ms;
+    animation-delay: 140ms;
   }
 
   .home-hero__description {
-    animation-delay: 160ms;
+    animation-delay: 280ms;
   }
 
   .home-hero__actions {
-    animation-delay: 240ms;
+    animation-delay: 420ms;
   }
 
   .home-hero__actions:focus-within {
@@ -827,7 +853,7 @@
   }
 
   .home-hero__footnote {
-    animation-delay: 320ms;
+    animation-delay: 500ms;
   }
 
   .home-page [data-reveal].is-pending:not([data-reveal="steps"]) {
@@ -845,8 +871,8 @@
     opacity: 1;
     transform: translate3d(0, 0, 0);
     transition:
-      opacity var(--reveal-duration) var(--home-rise-ease) var(--reveal-delay),
-      transform var(--reveal-duration) var(--home-rise-ease) var(--reveal-delay);
+      opacity var(--reveal-duration) var(--reveal-fade-ease) var(--reveal-delay),
+      transform var(--reveal-move) var(--home-rise-ease) var(--reveal-delay);
   }
 
   .home-page [data-reveal="steps"].is-revealed > li,
@@ -855,7 +881,7 @@
     transform: translate3d(0, 0, 0);
     transition:
       opacity var(--home-rise-duration) var(--home-rise-ease),
-      transform var(--home-rise-duration) var(--home-rise-ease);
+      transform var(--home-rise-move) var(--home-rise-ease);
   }
 
   .home-page [data-reveal="steps"].is-revealed > li:nth-child(1),

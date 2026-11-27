@@ -1,6 +1,12 @@
 import { useLayoutEffect, type RefObject } from "react";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+const revealLine = 0.68;
+const revealRootMargin = `0px 0px -${Math.round((1 - revealLine) * 100)}% 0px`;
+
+function hasEntered(rect: DOMRect, viewportHeight: number) {
+  return rect.top <= viewportHeight * revealLine;
+}
 
 /**
  * Marks off-screen homepage blocks after the first layout, then reveals them
@@ -40,9 +46,7 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
       for (const element of watched) {
         if (!element.isConnected || element.classList.contains("is-revealed")) continue;
         if (element.dataset.revealGroup === "steps" && element.parentElement?.classList.contains("is-revealed")) continue;
-        const rect = element.getBoundingClientRect();
-        const entered = rect.top < viewportHeight * 0.9 && rect.bottom > viewportHeight * 0.06;
-        if (entered) show(element);
+        if (hasEntered(element.getBoundingClientRect(), viewportHeight)) show(element);
       }
     };
 
@@ -84,11 +88,14 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
       if (watched.length === 0) return;
 
       observer = new IntersectionObserver((entries) => {
+        const viewportHeight = window.innerHeight;
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          show(entry.target as HTMLElement);
+          const element = entry.target as HTMLElement;
+          if (!hasEntered(element.getBoundingClientRect(), viewportHeight)) continue;
+          show(element);
         }
-      }, { rootMargin: "0px 0px -48px 0px", threshold: 0.12 });
+      }, { rootMargin: revealRootMargin, threshold: 0 });
 
       for (const element of watched) {
         observer.observe(element);
