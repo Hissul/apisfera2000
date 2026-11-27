@@ -2,10 +2,17 @@ import { useLayoutEffect, type RefObject } from "react";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 const revealLine = 0.68;
-const revealRootMargin = `0px 0px -${Math.round((1 - revealLine) * 100)}% 0px`;
+
+function revealLimit(viewportHeight: number) {
+  return Math.round(viewportHeight * revealLine);
+}
 
 function hasEntered(rect: DOMRect, viewportHeight: number) {
-  return rect.top <= viewportHeight * revealLine;
+  return rect.top <= revealLimit(viewportHeight);
+}
+
+function rootMarginFor(viewportHeight: number) {
+  return `0px 0px -${viewportHeight - revealLimit(viewportHeight)}px 0px`;
 }
 
 /**
@@ -22,14 +29,33 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
     if (motion.matches) return;
 
     let observer: IntersectionObserver | undefined;
+    let observedHeight = 0;
     const watched: HTMLElement[] = [];
     const removeFocusListeners: Array<() => void> = [];
     let frame = 0;
+
+    const stillWaiting = (element: HTMLElement) => {
+      if (!element.isConnected || element.classList.contains("is-revealed")) return false;
+      return !(element.dataset.revealGroup === "steps" && element.parentElement?.classList.contains("is-revealed"));
+    };
 
     const show = (element: HTMLElement) => {
       if (element.dataset.revealGroup === "steps") element.parentElement?.classList.add("is-revealed");
       else element.classList.add("is-revealed");
       observer?.unobserve(element);
+    };
+
+    const connectObserver = () => {
+      const viewportHeight = window.innerHeight;
+      if (observer && observedHeight === viewportHeight) return;
+      observedHeight = viewportHeight;
+      observer?.disconnect();
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) revealIfEntered();
+      }, { rootMargin: rootMarginFor(viewportHeight), threshold: 0 });
+      for (const element of watched) {
+        if (stillWaiting(element)) observer.observe(element);
+      }
     };
 
     const clearMotionState = () => {
@@ -40,12 +66,12 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
     };
 
     let scrollFrame = 0;
+    let resizeFrame = 0;
 
     const revealIfEntered = () => {
       const viewportHeight = window.innerHeight;
       for (const element of watched) {
-        if (!element.isConnected || element.classList.contains("is-revealed")) continue;
-        if (element.dataset.revealGroup === "steps" && element.parentElement?.classList.contains("is-revealed")) continue;
+        if (!stillWaiting(element)) continue;
         if (hasEntered(element.getBoundingClientRect(), viewportHeight)) show(element);
       }
     };
@@ -54,6 +80,15 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
       if (scrollFrame) return;
       scrollFrame = window.requestAnimationFrame(() => {
         scrollFrame = 0;
+        revealIfEntered();
+      });
+    };
+
+    const onResize = () => {
+      if (resizeFrame) return;
+      resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = 0;
+        connectObserver();
         revealIfEntered();
       });
     };
@@ -87,30 +122,22 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
 
       if (watched.length === 0) return;
 
-      observer = new IntersectionObserver((entries) => {
-        const viewportHeight = window.innerHeight;
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const element = entry.target as HTMLElement;
-          if (!hasEntered(element.getBoundingClientRect(), viewportHeight)) continue;
-          show(element);
-        }
-      }, { rootMargin: revealRootMargin, threshold: 0 });
-
       for (const element of watched) {
-        observer.observe(element);
         const onFocusIn = () => show(element);
         element.addEventListener("focusin", onFocusIn);
         removeFocusListeners.push(() => element.removeEventListener("focusin", onFocusIn));
       }
 
+      connectObserver();
       window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onResize);
       revealIfEntered();
     });
 
     const onMotionChange = () => {
       if (!motion.matches) return;
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       clearMotionState();
     };
     motion.addEventListener("change", onMotionChange);
@@ -118,7 +145,9 @@ export function useHomeReveal(rootRef: RefObject<HTMLElement | null>) {
     return () => {
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(scrollFrame);
+      window.cancelAnimationFrame(resizeFrame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
       observer?.disconnect();
       motion.removeEventListener("change", onMotionChange);
       for (const remove of removeFocusListeners) remove();
