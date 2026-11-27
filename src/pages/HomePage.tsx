@@ -1,13 +1,18 @@
 import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
 import { Link } from "react-router";
 import { CompanyAdvantages, CompanyScience, CompanySummary } from "../features/company/CompanySections";
 import { HomeContactSection } from "../features/contacts/HomeContactSection";
 import { ProductPreview } from "../features/products/ProductPreview";
 import "../styles/home.css";
+import { useHomeReveal } from "./useHomeReveal";
 
 export function HomePage() {
+  const pageRef = useRef<HTMLDivElement>(null);
+  useHomeReveal(pageRef);
+
   return (
-    <div className="home-page">
+    <div className="home-page" ref={pageRef}>
       <section className="home-hero" aria-labelledby="home-hero-title">
         <img
           className="home-hero__image"

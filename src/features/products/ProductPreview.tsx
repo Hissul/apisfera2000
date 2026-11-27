@@ -102,11 +102,11 @@ export function ProductPreview() {
   return (
     <section className="home-products" aria-labelledby="home-products-title">
       <div className="home-shell home-products__layout">
-        <div className="home-products__intro">
+        <div className="home-products__intro" data-reveal="block">
           <p className="home-kicker"><span aria-hidden="true" /> Каталог</p>
           <h2 id="home-products-title" className="home-section-title">Препараты для пчеловодства</h2>
         </div>
-        <div className="home-products__showcase">
+        <div className="home-products__showcase" data-reveal="block">
           {loadFailed ? (
             <p role="alert" className="home-products__status">Не удалось загрузить продукцию.</p>
           ) : products === null ? (
