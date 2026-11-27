@@ -1,0 +1,162 @@
+.company-page {
+  background: #fff;
+  color: #29251f;
+}
+
+.company-page__shell {
+  width: min(100% - 64px, 1216px);
+  margin-inline: auto;
+}
+
+.company-page :is(a, button):focus-visible {
+  outline: 3px solid #29251f;
+  outline-offset: 4px;
+}
+
+.company-page__story {
+  padding-block: clamp(56px, 6vw, 88px) clamp(48px, 5vw, 72px);
+}
+
+.company-page__story-title {
+  max-width: 720px;
+  margin: 0 0 clamp(48px, 4vw, 56px);
+  color: #6a4a13;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 3.5vw, 50px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.company-page__story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(260px, .92fr);
+  align-items: start;
+  gap: clamp(36px, 5vw, 84px);
+}
+
+.company-page__story img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 44% center;
+  filter: saturate(.9) contrast(.98) sepia(.045);
+}
+
+.company-page__label {
+  margin: 0;
+  color: #6a4a13;
+  font-family: Manrope, "Segoe UI", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.company-page__year {
+  margin: 12px 0 0;
+  color: #6a4a13;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(68px, 6.4vw, 100px);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: .92;
+}
+
+.company-page__caption {
+  margin: 14px 0 0;
+  color: #514a40;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.company-page__rule {
+  margin: 30px 0 28px;
+  border: 0;
+  border-top: 1px solid #d8cfbf;
+}
+
+.company-page__activity {
+  max-width: 420px;
+  margin: 14px 0 0;
+  color: #29251f;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.company-page__columns {
+  padding-bottom: clamp(76px, 8vw, 120px);
+}
+
+.company-page__columns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 6vw, 100px);
+  align-items: start;
+  border-top: 1px solid #d8cfbf;
+  padding-top: clamp(28px, 3.2vw, 44px);
+}
+
+.company-page__columns h2 {
+  margin: 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #d8cfbf;
+  color: #6a4a13;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(32px, 2.85vw, 44px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  line-height: 1.12;
+}
+
+.company-page__catalogue {
+  display: flex;
+  width: max-content;
+  min-height: 44px;
+  align-items: center;
+  gap: 13px;
+  margin: 32px 0 0 auto;
+  border-bottom: 1px solid #6a4a13;
+  color: #6a4a13;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.company-page__catalogue:hover {
+  border-color: #29251f;
+  color: #29251f;
+}
+
+.company-page__columns article > p {
+  max-width: 480px;
+  margin: 22px 0 0;
+  color: #514a40;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+@media (max-width: 800px) {
+  .company-page__shell {
+    width: min(100% - 40px, 1216px);
+  }
+
+  .company-page__story-grid,
+  .company-page__columns-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company-page__story img {
+    aspect-ratio: 3 / 2;
+  }
+
+  .company-page__year {
+    font-size: 76px;
+  }
+
+  .company-page__catalogue {
+    margin-left: 0;
+  }
+}
