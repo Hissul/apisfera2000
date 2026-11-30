@@ -1,102 +1,90 @@
 import { useEffect } from "react";
 import { useLocation, useMatch } from "react-router";
 import { productRepository } from "../features/products/productRepository";
+import {
+  canonicalUrl,
+  normalizePathname,
+  notFoundMetadata,
+  organizationSchema,
+  productMetadata,
+  productSchemas,
+  staticMetadata,
+  type SeoMetadata,
+} from "./seoMetadata";
 
-type Metadata = {
-  title: string;
-  description: string;
-};
+function setMetadata(metadata: SeoMetadata, pathname: string | null, schemas: readonly object[] = []) {
+  document.title = metadata.title;
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    ?.setAttribute("content", metadata.description);
 
-const siteName = "Аписфера 2000";
+  let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+  if (!robots) {
+    robots = document.createElement("meta");
+    robots.name = "robots";
+    document.head.append(robots);
+  }
+  robots.content = pathname && window.location.hostname === "apisfera2000.ru"
+    ? "index,follow" : "noindex,nofollow";
 
-const staticMetadata: Record<string, Metadata> = {
-  "/": {
-    title: `${siteName} — продукция для пчеловодства`,
-    description:
-      "Аписфера 2000: продукция для пчеловодства, сведения о компании и способы связи.",
-  },
-  "/catalogue": {
-    title: `Каталог продукции | ${siteName}`,
-    description:
-      "Каталог препаратов и кормовой добавки для пчеловодства компании «Аписфера 2000».",
-  },
-  "/company": {
-    title: `О компании | ${siteName}`,
-    description:
-      "История, деятельность, научные разработки и производство компании «Аписфера 2000».",
-  },
-  "/contacts": {
-    title: `Контакты | ${siteName}`,
-    description:
-      "Телефоны, электронная почта и сведения об оптовом заказе в компании «Аписфера 2000».",
-  },
-  "/gde-kupit": {
-    title: `Где купить | ${siteName}`,
-    description:
-      "Интернет-магазины и розничные продавцы из списка компании «Аписфера 2000».",
-  },
-};
+  document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.remove();
+  if (pathname) {
+    const canonical = document.createElement("link");
+    canonical.rel = "canonical";
+    canonical.href = canonicalUrl(pathname);
+    document.head.append(canonical);
+  }
 
-const notFoundMetadata: Metadata = {
-  title: `Страница не найдена | ${siteName}`,
-  description: "Запрошенная страница не найдена.",
-};
-
-function setMetadata({ title, description }: Metadata) {
-  document.title = title;
-  document
-    .querySelector<HTMLMetaElement>('meta[name="description"]')
-    ?.setAttribute("content", description);
+  document.getElementById("page-json-ld")?.remove();
+  if (schemas.length > 0) {
+    const script = document.createElement("script");
+    script.id = "page-json-ld";
+    script.type = "application/ld+json";
+    script.textContent = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas);
+    document.head.append(script);
+  }
 }
 
 export function PageMetadata() {
   const { pathname } = useLocation();
-  const productMatch = useMatch("/catalogue/:slug");
-  const productSlug = productMatch?.params.slug;
+  const productSlug = useMatch("/catalogue/:slug")?.params.slug;
 
   useEffect(() => {
-    const metadata = staticMetadata[pathname];
+    const normalizedPathname = normalizePathname(pathname);
+    const metadata = staticMetadata[normalizedPathname];
     if (metadata) {
-      setMetadata(metadata);
+      setMetadata(metadata, normalizedPathname, normalizedPathname === "/" ? [organizationSchema] : []);
       return;
     }
 
     if (!productSlug) {
-      setMetadata(notFoundMetadata);
+      setMetadata(notFoundMetadata, null);
       return;
     }
 
     let active = true;
     setMetadata({
-      title: `Продукция | ${siteName}`,
-      description: `Сведения о продукции компании «${siteName}».`,
-    });
-
+      title: "Продукция | Аписфера 2000",
+      description: "Сведения о продукции компании «Аписфера 2000».",
+    }, null);
     productRepository.getBySlug(productSlug).then(
       (product) => {
         if (!active) return;
-        setMetadata(
-          product
-            ? {
-                title: `${product.name} | ${siteName}`,
-                description: `Сведения о продукте «${product.name}» компании «${siteName}».`,
-              }
-            : notFoundMetadata,
-        );
+        if (!product) {
+          setMetadata(notFoundMetadata, null);
+          return;
+        }
+        setMetadata(productMetadata(product), `/catalogue/${product.slug}`, productSchemas(product));
       },
       () => {
         if (active) {
           setMetadata({
-            title: `Не удалось загрузить продукт | ${siteName}`,
+            title: "Не удалось загрузить продукт | Аписфера 2000",
             description: "Не удалось загрузить информацию о продукте.",
-          });
+          }, null);
         }
       },
     );
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [pathname, productSlug]);
 
   return null;
