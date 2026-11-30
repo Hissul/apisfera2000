@@ -30,7 +30,8 @@ function listItem(line: string, nested: boolean): ArticleListItem {
 export function parseArticleText(raw: string, source: ArticleSource, structure: ArticleStructure): Article {
   const lines = raw.replace(/^\uFEFF/, "").split(/\r?\n/);
   while (lines.at(-1) === "") lines.pop();
-  if (lines[0] !== source.title) throw new Error(`Article title mismatch: ${source.slug}`);
+  const originalTitle = "originalTitle" in source ? source.originalTitle : source.title;
+  if (lines[0] !== originalTitle) throw new Error(`Article title mismatch: ${source.slug}`);
 
   const metadataLines = [...structure.authorLines, ...(structure.organizationLine === undefined ? [] : [structure.organizationLine])];
   const bodyEnd = Math.min(...metadataLines);

@@ -16,6 +16,7 @@ export type ArticleListItem = {
 export type Article = {
   slug: string;
   title: string;
+  originalTitle?: string;
   sourceUrl: string;
   checkedAt: string;
   blocks: readonly ArticleBlock[];

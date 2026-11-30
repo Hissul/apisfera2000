@@ -99,18 +99,28 @@ test(`SSG: пятнадцать маршрутов имеют собственн
     }
     if (article) {
       const raw = await readFile(new URL(`../src/features/articles/content/${article.slug}.txt`, import.meta.url), "utf8");
+      const sourceLines = raw.split(/\r?\n/);
+      assert.equal(sourceLines[0], article.originalTitle ?? article.title, article.slug);
       const rendered = unescapeHtml(main).replace(/<[^>]*>/g, "");
-      for (const line of raw.split(/\r?\n/).filter((line) => line.trim())) {
+      assert.deepEqual(matching(main, /<h1\b[^>]*>([^<]*)<\/h1>/g).map(unescapeHtml), [article.title]);
+      assert.ok(main.includes(`aria-current="page">${article.title}</li>`), `${article.slug}: breadcrumb title`);
+      for (const line of sourceLines.slice(1).filter((line) => line.trim())) {
         const text = line.replace(/^-\s*/, "");
         assert.ok(rendered.includes(text), `${article.slug}: missing source line starting ${text.slice(0, 70)}`);
       }
-      const expectedHeadings = {
-        "27-disinfection": ["1. Механическая очистка", "2. Профилактическая дезинфекция.", "3. Вынужденная дезинфекция.", "4. Меры предосторожности."],
-        "26-varroatoz": ["ДИАГНОЗ", "ЛЕЧЕНИЕ"],
-        "25-apistim-stumulator": [],
-        "24-amitraz-dlya-lecheniya-pchel": [],
+      const headingIndexes = {
+        "27-disinfection": { h2: [8, 15, 30, 49], h3: [] },
+        "26-varroatoz": { h2: [24, 28, 76], h3: [41, 47] },
+        "25-apistim-stumulator": { h2: [14], h3: [] },
+        "24-amitraz-dlya-lecheniya-pchel": { h2: [23], h3: [] },
       };
-      assert.deepEqual(matching(main, /<h2\b[^>]*>([^<]*)<\/h2>/g).map(unescapeHtml), expectedHeadings[article.slug]);
+      for (const level of ["h2", "h3"]) {
+        assert.deepEqual(
+          matching(main, new RegExp(`<${level}\\b[^>]*>([^<]*)<\\/${level}>`, "g")).map(unescapeHtml),
+          headingIndexes[article.slug][level].map((index) => sourceLines[index]),
+          `${article.slug}: ${level}`,
+        );
+      }
     }
   }
   assert.equal(titles.size, 15);

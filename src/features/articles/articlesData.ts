@@ -20,7 +20,7 @@ export const articles: readonly Article[] = [
     organizationLine: 54,
   }),
   parseArticleText(varroatozText, articleSources[1], {
-    headings: { 24: 2, 28: 2 },
+    headings: { 24: 2, 28: 2, 41: 3, 47: 3, 76: 2 },
     lists: [
       { first: 32, last: 37, ordered: false, marker: "none" },
       { first: 64, last: 71, ordered: false, nestedFrom: 67 },
@@ -30,13 +30,13 @@ export const articles: readonly Article[] = [
     organizationLine: 79,
   }),
   parseArticleText(apistimText, articleSources[2], {
-    headings: {},
+    headings: { 14: 2 },
     lists: [],
     authorLines: [15],
     organizationLine: 16,
   }),
   parseArticleText(amitrazText, articleSources[3], {
-    headings: {},
+    headings: { 23: 2 },
     lists: [],
     authorLines: [24],
   }),
