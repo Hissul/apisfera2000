@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation, useMatch } from "react-router";
 import { productRepository } from "../features/products/productRepository";
+import { useHydratedProducts } from "../features/products/productHydrationContext";
 import {
   canonicalUrl,
   normalizePathname,
@@ -47,6 +48,7 @@ function setMetadata(metadata: SeoMetadata, pathname: string | null, schemas: re
 export function PageMetadata() {
   const { pathname } = useLocation();
   const productSlug = useMatch("/catalogue/:slug")?.params.slug;
+  const initialProducts = useHydratedProducts();
 
   useEffect(() => {
     const normalizedPathname = normalizePathname(pathname);
@@ -58,6 +60,16 @@ export function PageMetadata() {
 
     if (!productSlug) {
       setMetadata(notFoundMetadata, null);
+      return;
+    }
+
+    if (initialProducts) {
+      const product = initialProducts.find((item) => item.slug === productSlug);
+      if (product) {
+        setMetadata(productMetadata(product), `/catalogue/${product.slug}`, productSchemas(product));
+      } else {
+        setMetadata(notFoundMetadata, null);
+      }
       return;
     }
 
@@ -85,7 +97,7 @@ export function PageMetadata() {
       },
     );
     return () => { active = false; };
-  }, [pathname, productSlug]);
+  }, [pathname, productSlug, initialProducts]);
 
   return null;
 }

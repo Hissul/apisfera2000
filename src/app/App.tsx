@@ -1,4 +1,6 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Route, Routes, StaticRouter } from "react-router";
+import { ProductHydrationProvider } from "../features/products/ProductHydration";
+import type { Product } from "../features/products/productTypes";
 import { SiteLayout } from "../layouts/SiteLayout";
 import { CataloguePage } from "../pages/CataloguePage";
 import { CompanyPage } from "../pages/CompanyPage";
@@ -8,9 +10,15 @@ import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { ProductPage } from "../pages/ProductPage";
 
-function App() {
-  return (
-    <BrowserRouter>
+type AppProps = {
+  serverPath?: string;
+  initialPathname?: string;
+  initialProducts?: readonly Product[] | null;
+};
+
+function App({ serverPath, initialPathname, initialProducts = null }: AppProps) {
+  const routes = (
+    <ProductHydrationProvider products={initialProducts} initialPathname={serverPath ?? initialPathname ?? "/"}>
       <Routes>
         <Route element={<SiteLayout />}>
           <Route index element={<HomePage />} />
@@ -22,8 +30,12 @@ function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-    </BrowserRouter>
+    </ProductHydrationProvider>
   );
+
+  return serverPath
+    ? <StaticRouter location={serverPath}>{routes}</StaticRouter>
+    : <BrowserRouter>{routes}</BrowserRouter>;
 }
 
 export default App;

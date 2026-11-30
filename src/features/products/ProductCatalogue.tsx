@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { Container } from "../../components/Container";
 import { CatalogueProductCard } from "./CatalogueProductCard";
+import { useHydratedProducts } from "./productHydrationContext";
 import { productRepository } from "./productRepository";
 import type { Product } from "./productTypes";
 import "./catalogue.css";
 
 export function ProductCatalogue() {
-  const [products, setProducts] = useState<readonly Product[] | null>(null);
+  const initialProducts = useHydratedProducts();
+  const [products, setProducts] = useState<readonly Product[] | null>(initialProducts);
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {

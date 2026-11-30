@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Link } from "react-router";
 import { productRepository } from "./productRepository";
+import { useHydratedProducts } from "./productHydrationContext";
 import type { Product } from "./productTypes";
 import { showcaseImages } from "./showcaseImages";
 
@@ -44,7 +45,8 @@ function ShowcaseProductCard({ product }: { product: Product }) {
 }
 
 export function ProductPreview() {
-  const [products, setProducts] = useState<readonly Product[] | null>(null);
+  const initialProducts = useHydratedProducts();
+  const [products, setProducts] = useState<readonly Product[] | null>(initialProducts);
   const [loadFailed, setLoadFailed] = useState(false);
   const [canScrollBack, setCanScrollBack] = useState(false);
   const [canScrollForward, setCanScrollForward] = useState(false);

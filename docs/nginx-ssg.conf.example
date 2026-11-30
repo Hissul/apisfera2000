@@ -1,0 +1,48 @@
+# Include these locations inside the existing HTTPS server block for apisfera2000.ru.
+# Change root to the deployed dist directory; keep the existing TLS settings.
+root /srv/apisfera2000/dist;
+charset utf-8;
+error_page 404 /404.html;
+
+location = /404.html { internal; }
+location = /index.html { return 301 /; }
+location ~ ^/(.+)/index\.html$ { return 301 /$1; }
+location ~ ^/(.+)/$ { return 301 /$1; }
+
+# Old product URLs: enable after confirming the old pages and new destinations.
+location = /teda { return 301 /catalogue/teda; }
+location = /apistim { return 301 /catalogue/apistim; }
+location = /muravinka { return 301 /catalogue/muravinka; }
+location = /apitak { return 301 /catalogue/apitak; }
+location = /vetfor { return 301 /catalogue/vetfor; }
+
+location = / { try_files /index.html =404; }
+location = /catalogue { try_files /catalogue/index.html =404; }
+location = /company { try_files /company/index.html =404; }
+location = /contacts { try_files /contacts/index.html =404; }
+location = /gde-kupit { try_files /gde-kupit/index.html =404; }
+location ~ ^/catalogue/([a-z0-9-]+)$ {
+    try_files /catalogue/$1/index.html =404;
+}
+
+location ^~ /assets/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location ^~ /images/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=86400";
+}
+location ^~ /fonts/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=86400";
+}
+location ^~ /documents/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=3600";
+}
+location = /sitemap.xml { try_files $uri =404; }
+location = /robots.txt { try_files $uri =404; }
+
+# No SPA fallback: unknown paths must keep HTTP 404.
+location / { return 404; }

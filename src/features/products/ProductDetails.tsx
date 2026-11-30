@@ -13,6 +13,7 @@ import { ButtonLink } from "../../components/Button";
 import { Container } from "../../components/Container";
 import { wholesalePhones } from "../contacts/wholesalePhones";
 import { ProductCard } from "./ProductCard";
+import { useHydratedProducts } from "./productHydrationContext";
 import { productRepository } from "./productRepository";
 import type { Product } from "./productTypes";
 import { showcaseImages } from "./showcaseImages";
@@ -34,10 +35,19 @@ type ProductDetailsProps = {
 };
 
 export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
+  const initialProducts = useHydratedProducts();
   const [videoOpen, setVideoOpen] = useState(false);
   const videoButtonRef = useRef<HTMLButtonElement>(null);
-  const [state, setState] = useState<ProductDetailsState>({
-    status: "loading",
+  const [state, setState] = useState<ProductDetailsState>(() => {
+    if (!initialProducts) return { status: "loading" };
+    const product = initialProducts.find((item) => item.slug === slug);
+    if (!product) return { status: "not-found" };
+    const relatedSlugs = new Set(product.relatedProductSlugs ?? []);
+    return {
+      status: "ready",
+      product,
+      relatedProducts: initialProducts.filter((item) => item.slug !== slug && relatedSlugs.has(item.slug)),
+    };
   });
 
   useEffect(() => {

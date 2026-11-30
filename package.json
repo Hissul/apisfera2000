@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node --experimental-strip-types scripts/generate-seo.mjs",
-    "build:production": "tsc -b && vite build && node --experimental-strip-types scripts/generate-seo.mjs --production",
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node --experimental-strip-types scripts/generate-seo.mjs",
+    "build:production": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node --experimental-strip-types scripts/generate-seo.mjs --production",
     "lint": "oxlint",
     "test:seo": "node --experimental-strip-types tests/seo.test.mjs",
+    "test:ssg": "node --experimental-strip-types tests/ssg.test.mjs",
     "test:phones": "node --experimental-strip-types tests/dealerPhone.test.mjs",
-    "preview": "vite preview"
+    "preview": "node --experimental-strip-types scripts/preview-ssg.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.74.0",
