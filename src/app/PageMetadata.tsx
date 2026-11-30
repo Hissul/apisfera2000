@@ -2,7 +2,9 @@ import { useEffect } from "react";
 import { useLocation, useMatch } from "react-router";
 import { productRepository } from "../features/products/productRepository";
 import { useHydratedProducts } from "../features/products/productHydrationContext";
+import { articleSources } from "../features/articles/articleSources";
 import {
+  articleMetadata,
   canonicalUrl,
   normalizePathname,
   notFoundMetadata,
@@ -48,6 +50,7 @@ function setMetadata(metadata: SeoMetadata, pathname: string | null, schemas: re
 export function PageMetadata() {
   const { pathname } = useLocation();
   const productSlug = useMatch("/catalogue/:slug")?.params.slug;
+  const articleSlug = useMatch("/science/:slug")?.params.slug;
   const initialProducts = useHydratedProducts();
 
   useEffect(() => {
@@ -55,6 +58,13 @@ export function PageMetadata() {
     const metadata = staticMetadata[normalizedPathname];
     if (metadata) {
       setMetadata(metadata, normalizedPathname, normalizedPathname === "/" ? [organizationSchema] : []);
+      return;
+    }
+
+    if (articleSlug) {
+      const article = articleSources.find((item) => item.slug === articleSlug);
+      if (article) setMetadata(articleMetadata(article), `/science/${article.slug}`);
+      else setMetadata(notFoundMetadata, null);
       return;
     }
 
@@ -97,7 +107,7 @@ export function PageMetadata() {
       },
     );
     return () => { active = false; };
-  }, [pathname, productSlug, initialProducts]);
+  }, [pathname, productSlug, articleSlug, initialProducts]);
 
   return null;
 }

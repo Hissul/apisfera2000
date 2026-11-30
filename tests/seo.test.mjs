@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { articleSources } from "../src/features/articles/articleSources.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
+  articleMetadata,
   canonicalUrl,
   notFoundMetadata,
   productMetadata,
@@ -13,14 +15,16 @@ import {
 const publicPaths = [
   ...Object.keys(staticMetadata),
   ...localProducts.map(({ slug }) => `/catalogue/${slug}`),
+  ...articleSources.map(({ slug }) => `/science/${slug}`),
 ];
 
 test("каждая публичная страница имеет уникальные метаданные и canonical", () => {
   const metadata = [
     ...Object.values(staticMetadata),
     ...localProducts.map(productMetadata),
+    ...articleSources.map(articleMetadata),
   ];
-  assert.equal(publicPaths.length, 10);
+  assert.equal(publicPaths.length, 15);
   assert.equal(new Set(publicPaths).size, publicPaths.length);
   assert.equal(new Set(metadata.map(({ title }) => title)).size, metadata.length);
   assert.equal(new Set(metadata.map(({ description }) => description)).size, metadata.length);

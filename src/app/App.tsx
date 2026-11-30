@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes, StaticRouter } from "react-router";
 import { ProductHydrationProvider } from "../features/products/ProductHydration";
 import type { Product } from "../features/products/productTypes";
 import { SiteLayout } from "../layouts/SiteLayout";
+import { ArticleListPage } from "../pages/ArticleListPage";
+import { ArticlePage } from "../pages/ArticlePage";
 import { CataloguePage } from "../pages/CataloguePage";
 import { CompanyPage } from "../pages/CompanyPage";
 import { ContactsPage } from "../pages/ContactsPage";
@@ -25,6 +27,8 @@ function App({ serverPath, initialPathname, initialProducts = null }: AppProps) 
           <Route path="catalogue" element={<CataloguePage />} />
           <Route path="catalogue/:slug" element={<ProductPage />} />
           <Route path="company" element={<CompanyPage />} />
+          <Route path="science" element={<ArticleListPage />} />
+          <Route path="science/:slug" element={<ArticlePage />} />
           <Route path="contacts" element={<ContactsPage />} />
           <Route path="gde-kupit" element={<DealersPage />} />
           <Route path="*" element={<NotFoundPage />} />

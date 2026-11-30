@@ -1,4 +1,5 @@
 import type { Product } from "../features/products/productTypes";
+import type { Article } from "../features/articles/articleTypes";
 
 export type SeoMetadata = { title: string; description: string };
 export const siteOrigin = "https://apisfera2000.ru";
@@ -16,6 +17,10 @@ export const staticMetadata: Record<string, SeoMetadata> = {
   "/company": {
     title: `О компании | ${siteName}`,
     description: "История, деятельность, научные разработки и производство компании «Аписфера 2000».",
+  },
+  "/science": {
+    title: `Статьи о пчеловодстве | ${siteName}`,
+    description: "Научные и практические материалы о здоровье пчёл, профилактике заболеваний и ветеринарно-санитарных мероприятиях.",
   },
   "/contacts": {
     title: `Контакты | ${siteName}`,
@@ -44,6 +49,13 @@ export function productMetadata(product: Product): SeoMetadata {
   return {
     title: `${product.name} | ${siteName}`,
     description: [product.name, product.description, product.purpose].filter(Boolean).join(" — "),
+  };
+}
+
+export function articleMetadata(article: Pick<Article, "title">): SeoMetadata {
+  return {
+    title: `${article.title} | ${siteName}`,
+    description: `Статья «${article.title.replace(/\.+$/, "")}» в разделе «Статьи о пчеловодстве» компании «Аписфера 2000».`,
   };
 }
 

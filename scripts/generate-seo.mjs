@@ -1,8 +1,10 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { renderPage } from "../dist-ssr/entry-server.js";
+import { articleSources } from "../src/features/articles/articleSources.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
+  articleMetadata,
   canonicalUrl,
   notFoundMetadata,
   organizationSchema,
@@ -16,6 +18,7 @@ const production = process.argv.includes("--production");
 const paths = [
   ...Object.keys(staticMetadata),
   ...localProducts.map(({ slug }) => `/catalogue/${slug}`),
+  ...articleSources.map(({ slug }) => `/science/${slug}`),
 ];
 
 if (new Set(paths).size !== paths.length) {
@@ -40,8 +43,12 @@ for (const pathname of [...paths, "/404"]) {
   const product = pathname.startsWith("/catalogue/")
     ? localProducts.find(({ slug }) => pathname === `/catalogue/${slug}`)
     : null;
+  const article = pathname.startsWith("/science/")
+    ? articleSources.find(({ slug }) => pathname === `/science/${slug}`)
+    : null;
   const metadata = isNotFound ? notFoundMetadata
-    : product ? productMetadata(product) : staticMetadata[pathname];
+    : product ? productMetadata(product)
+      : article ? articleMetadata(article) : staticMetadata[pathname];
   if (!metadata) throw new Error(`Missing metadata for ${pathname}`);
 
   const schemas = pathname === "/" ? [organizationSchema]

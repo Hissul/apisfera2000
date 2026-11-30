@@ -62,6 +62,12 @@ export function CompanyProfile() {
               <article key={column.title}>
                 <h2>{column.title}</h2>
                 <p>{column.text}</p>
+                {index === 0 && (
+                  <Link className="company-page__catalogue" to="/science">
+                    Статьи о пчеловодстве
+                    <ArrowUpRight aria-hidden="true" size={20} />
+                  </Link>
+                )}
                 {index === companyPage.columns.length - 1 && (
                   <Link className="company-page__catalogue" to="/catalogue">
                     Смотреть каталог

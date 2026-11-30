@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import test from "node:test";
+import { articleSources } from "../src/features/articles/articleSources.ts";
 import { onlineStores, retailDealers } from "../src/features/dealers/dealerData.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
+  articleMetadata,
   canonicalUrl,
   organizationSchema,
   productMetadata,
@@ -19,6 +21,11 @@ const routes = [
     metadata: productMetadata(product),
     product,
   })),
+  ...articleSources.map((article) => ({
+    pathname: `/science/${article.slug}`,
+    metadata: articleMetadata(article),
+    article,
+  })),
 ];
 const readOutput = (pathname) => readFile(new URL(
   pathname === "/" ? "../dist/index.html" : `../dist${pathname}/index.html`,
@@ -28,11 +35,11 @@ const matching = (html, pattern) => [...html.matchAll(pattern)].map((match) => m
 const unescapeHtml = (value) => value.replaceAll("&quot;", '"').replaceAll("&amp;", "&")
   .replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&#x27;", "'");
 
-test(`SSG: десять маршрутов имеют собственный HTML (${production ? "production" : "preview"})`, async () => {
+test(`SSG: пятнадцать маршрутов имеют собственный HTML (${production ? "production" : "preview"})`, async () => {
   const titles = new Set();
   const bodies = new Set();
-  assert.equal(routes.length, 10);
-  for (const { pathname, metadata, product } of routes) {
+  assert.equal(routes.length, 15);
+  for (const { pathname, metadata, product, article } of routes) {
     const html = await readOutput(pathname);
     const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
     assert.ok(main, `No main content: ${pathname}`);
@@ -87,9 +94,27 @@ test(`SSG: десять маршрутов имеют собственный HTM
         assert.ok(unescapeHtml(main).includes(visibleName), visibleName);
       }
     }
+    if (pathname === "/science") {
+      for (const source of articleSources) assert.ok(main.includes(source.title), source.slug);
+    }
+    if (article) {
+      const raw = await readFile(new URL(`../src/features/articles/content/${article.slug}.txt`, import.meta.url), "utf8");
+      const rendered = unescapeHtml(main).replace(/<[^>]*>/g, "");
+      for (const line of raw.split(/\r?\n/).filter((line) => line.trim())) {
+        const text = line.replace(/^-\s*/, "");
+        assert.ok(rendered.includes(text), `${article.slug}: missing source line starting ${text.slice(0, 70)}`);
+      }
+      const expectedHeadings = {
+        "27-disinfection": ["1. Механическая очистка", "2. Профилактическая дезинфекция.", "3. Вынужденная дезинфекция.", "4. Меры предосторожности."],
+        "26-varroatoz": ["ДИАГНОЗ", "ЛЕЧЕНИЕ"],
+        "25-apistim-stumulator": [],
+        "24-amitraz-dlya-lecheniya-pchel": [],
+      };
+      assert.deepEqual(matching(main, /<h2\b[^>]*>([^<]*)<\/h2>/g).map(unescapeHtml), expectedHeadings[article.slug]);
+    }
   }
-  assert.equal(titles.size, 10);
-  assert.equal(bodies.size, 10);
+  assert.equal(titles.size, 15);
+  assert.equal(bodies.size, 15);
 });
 
 test("SSG: sitemap и robots соответствуют режиму сборки", async () => {

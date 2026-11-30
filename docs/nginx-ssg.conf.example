@@ -19,10 +19,14 @@ location = /vetfor { return 301 /catalogue/vetfor; }
 location = / { try_files /index.html =404; }
 location = /catalogue { try_files /catalogue/index.html =404; }
 location = /company { try_files /company/index.html =404; }
+location = /science { try_files /science/index.html =404; }
 location = /contacts { try_files /contacts/index.html =404; }
 location = /gde-kupit { try_files /gde-kupit/index.html =404; }
 location ~ ^/catalogue/([a-z0-9-]+)$ {
     try_files /catalogue/$1/index.html =404;
+}
+location ~ ^/science/([a-z0-9-]+)$ {
+    try_files /science/$1/index.html =404;
 }
 
 location ^~ /assets/ {

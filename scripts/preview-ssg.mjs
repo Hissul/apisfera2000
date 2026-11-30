@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
+import { articleSources } from "../src/features/articles/articleSources.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import { staticMetadata } from "../src/app/seoMetadata.ts";
 
@@ -8,6 +9,7 @@ const dist = resolve(import.meta.dirname, "..", "dist");
 const paths = new Set([
   ...Object.keys(staticMetadata),
   ...localProducts.map(({ slug }) => `/catalogue/${slug}`),
+  ...articleSources.map(({ slug }) => `/science/${slug}`),
 ]);
 const mime = {
   ".html": "text/html; charset=utf-8",
