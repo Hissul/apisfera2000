@@ -4,12 +4,12 @@ import { Container } from "../components/Container";
 
 export function NotFoundPage() {
   return (
-    <section className="py-16">
+    <section className="not-found-page flex flex-1 items-center bg-brand-cream py-12 sm:py-16">
       <Container>
-        <h1 className="text-3xl font-semibold text-brand-bronze">
+        <h1 className="text-3xl font-medium tracking-tight text-brand-bronze sm:text-4xl">
           Страница не найдена
         </h1>
-        <p className="mt-4 text-brand-graphite">
+        <p className="mt-4 max-w-lg leading-7 text-brand-graphite">
           Проверьте адрес или вернитесь на главную страницу.
         </p>
         <ButtonLink className="mt-6" to="/" variant="bronze">

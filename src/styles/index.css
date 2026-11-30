@@ -63,3 +63,8 @@ main h1,
 .footer-wordmark {
   font-family: "Playfair Display", Georgia, serif;
 }
+
+#main-content:has(> .not-found-page) {
+  display: flex;
+  flex-direction: column;
+}

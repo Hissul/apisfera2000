@@ -1,5 +1,6 @@
-import { Search } from "lucide-react";
+import { ArrowUpRight, Search } from "lucide-react";
 import { useRef, useState } from "react";
+import { Link } from "react-router";
 import { Container } from "../../components/Container";
 import { onlineStores } from "./dealerData";
 import { findRetailDealers, groupRetailDealers } from "./dealerFilters";
@@ -20,20 +21,32 @@ export function DealersContent() {
 
   return (
     <>
-      <section className="bg-brand-cream py-14 sm:py-20">
+      <section className="bg-brand-cream py-14 sm:py-16">
         <Container>
-          <div className="max-w-3xl">
-            <span
-              aria-hidden="true"
-              className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
-            />
-            <h1 className="text-3xl font-semibold tracking-tight text-brand-bronze sm:text-4xl">
-              Где купить
-            </h1>
-            <p className="mt-6 max-w-2xl text-base leading-8 text-brand-graphite sm:text-lg">
-              Продавцы перечислены на официальном сайте компании. Перед покупкой
-              уточняйте у них актуальность контактов и наличие нужного товара.
+          <span
+            aria-hidden="true"
+            className="mb-6 block h-1 w-9 rounded-full bg-brand-gold"
+          />
+          <h1 className="text-3xl font-semibold tracking-tight text-brand-bronze sm:text-4xl">
+            Где купить
+          </h1>
+          <div className="mt-10 sm:mt-12">
+            <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
+              Приобрести продукцию у нас
+            </h2>
+            <p className="mt-5 max-w-3xl text-base leading-8 text-brand-graphite sm:text-lg">
+              ООО «Аписфера 2000» осуществляет прямую продажу продукции юридическим лицам по безналичному расчёту.
             </p>
+            <p className="mt-2 max-w-3xl text-base leading-8 text-brand-graphite sm:text-lg">
+              Для уточнения наличия, стоимости и условий заказа свяжитесь с компанией.
+            </p>
+            <Link
+              to="/contacts"
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
+            >
+              Контакты компании
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </Link>
           </div>
         </Container>
       </section>
@@ -43,6 +56,9 @@ export function DealersContent() {
           <h2 className="text-2xl font-semibold tracking-tight text-brand-bronze sm:text-3xl">
             Интернет-магазины
           </h2>
+          <p className="mt-4 max-w-3xl text-base leading-7 text-brand-graphite">
+            Наличие продукции и условия доставки уточняйте у продавцов.
+          </p>
           <ul className="mt-8 border-b border-brand-bronze/25">
             {onlineStores.map((store) => (
               <li key={store.id}>

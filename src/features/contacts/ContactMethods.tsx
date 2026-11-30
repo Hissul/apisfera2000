@@ -11,18 +11,20 @@ export function ContactMethods() {
             <a href={href} aria-label={`Позвонить в «Аписферу 2000»: ${display}`}>
               {display}
             </a>
-            {whatsappHref && (
+            {(whatsappHref || maxHref) && (
               <div className="contacts-page__messengers">
-                <a
-                  className="contacts-page__messenger"
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`Написать в WhatsApp на номер ${display}`}
-                  title={`Написать в WhatsApp: ${display}`}
-                >
-                  <img src="/images/social/whatsapp.webp" alt="" width="25" height="25" />
-                </a>
+                {whatsappHref && (
+                  <a
+                    className="contacts-page__messenger"
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Написать в WhatsApp на номер ${display}`}
+                    title={`Написать в WhatsApp: ${display}`}
+                  >
+                    <img src="/images/social/whatsapp.webp" alt="" width="24" height="24" />
+                  </a>
+                )}
                 {maxHref ? (
                   <a
                     className="contacts-page__messenger"
@@ -32,7 +34,7 @@ export function ContactMethods() {
                     aria-label={`Написать в MAX на номер ${display}`}
                     title={`Написать в MAX: ${display}`}
                   >
-                    <img src="/images/social/max.svg" alt="" width="25" height="25" />
+                    <img src="/images/social/max.svg" alt="" width="24" height="24" />
                   </a>
                 ) : (
                   <button
@@ -42,7 +44,7 @@ export function ContactMethods() {
                     aria-label={`MAX для номера ${display}: ссылка пока не добавлена`}
                     title="Ссылка MAX пока не добавлена"
                   >
-                    <img src="/images/social/max.svg" alt="" width="25" height="25" />
+                    <img src="/images/social/max.svg" alt="" width="24" height="24" />
                   </button>
                 )}
               </div>

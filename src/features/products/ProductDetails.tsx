@@ -225,6 +225,18 @@ export function ProductDetails({ slug, notFound }: ProductDetailsProps) {
                   )}
                 </div>
               )}
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-brand-bronze/20 pt-5">
+                <p className="text-base font-semibold text-brand-bronze">
+                  Цена по запросу
+                </p>
+                <Link
+                  to="/gde-kupit"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-brand-bronze underline underline-offset-4 hover:text-brand-graphite focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-brand-graphite"
+                >
+                  Где купить
+                  <ArrowUpRight aria-hidden="true" size={16} />
+                </Link>
+              </div>
             </div>
           </div>
         </Container>
