@@ -1,0 +1,39 @@
+# Apache 2.4 example for the root of the deployed dist/ directory.
+# This file is documentation only. Verify Apache, mod_rewrite, mod_dir,
+# and AllowOverride permissions on the actual host before enabling it.
+# Do not put this example in public/: it must not be copied by the build.
+
+DirectoryIndex index.html
+# Prevent mod_dir from adding a slash to SSG directories, which would
+# conflict with the canonical no-slash URL. Disable directory listings.
+DirectorySlash Off
+Options -Indexes
+ErrorDocument 404 /404.html
+RewriteEngine On
+
+# Agreed legacy URLs. Optional trailing slashes are handled in one hop.
+RewriteRule ^(teda|apistim|muravinka|apitak|vetfor)/?$ /catalogue/$1 [R=301,L,NE]
+RewriteRule ^order/?$ /contacts [R=301,L,NE]
+RewriteRule ^(price-list|video)/?$ /catalogue [R=301,L,NE]
+
+# Existing, byte-identical PDF instructions at their new locations.
+RewriteRule ^images/instr/(teda|apistim|muravinka|apitak|vetfor)_instr\.pdf$ /documents/$1-instruction.pdf [R=301,L,NE]
+
+# Canonical public paths omit index.html and a trailing slash.
+# THE_REQUEST ensures an internal rewrite does not become a redirect loop.
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ / [R=301,L,NE]
+RewriteCond %{THE_REQUEST} \s/+[^?\s]+/index\.html[\s?] [NC]
+RewriteRule ^(.+)/index\.html$ /$1 [R=301,L,NE]
+RewriteRule ^(.+)/$ /$1 [R=301,L,NE]
+
+# Real files, including CSS, JS, images, fonts, PDFs, robots and sitemap.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [END]
+
+# Serve each existing SSG page from its own nested index.html.
+# [END] prevents the internally rewritten path from being processed again.
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^([a-z0-9/-]+)$ $1/index.html [END]
+
+# No SPA fallback. An unknown path retains HTTP 404 via ErrorDocument.

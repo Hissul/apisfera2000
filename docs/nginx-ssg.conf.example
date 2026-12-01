@@ -6,15 +6,23 @@ error_page 404 /404.html;
 
 location = /404.html { internal; }
 location = /index.html { return 301 /; }
+
+# Agreed legacy page redirects. Keep these before the generic slash rule
+# so both the original URL and its slash variant redirect in one response.
+location ~ ^/(teda|apistim|muravinka|apitak|vetfor)/?$ { return 301 /catalogue/$1; }
+location ~ ^/order/?$ { return 301 /contacts; }
+location ~ ^/(price-list|video)/?$ { return 301 /catalogue; }
+
+# The old PDFs and the current files are byte-identical (see legacy URL map).
+# Exact locations must take precedence over the ^~ /images/ static location.
+location = /images/instr/teda_instr.pdf { return 301 /documents/teda-instruction.pdf; }
+location = /images/instr/apistim_instr.pdf { return 301 /documents/apistim-instruction.pdf; }
+location = /images/instr/muravinka_instr.pdf { return 301 /documents/muravinka-instruction.pdf; }
+location = /images/instr/apitak_instr.pdf { return 301 /documents/apitak-instruction.pdf; }
+location = /images/instr/vetfor_instr.pdf { return 301 /documents/vetfor-instruction.pdf; }
+
 location ~ ^/(.+)/index\.html$ { return 301 /$1; }
 location ~ ^/(.+)/$ { return 301 /$1; }
-
-# Old product URLs: enable after confirming the old pages and new destinations.
-location = /teda { return 301 /catalogue/teda; }
-location = /apistim { return 301 /catalogue/apistim; }
-location = /muravinka { return 301 /catalogue/muravinka; }
-location = /apitak { return 301 /catalogue/apitak; }
-location = /vetfor { return 301 /catalogue/vetfor; }
 
 location = / { try_files /index.html =404; }
 location = /catalogue { try_files /catalogue/index.html =404; }
