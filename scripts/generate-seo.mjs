@@ -5,11 +5,13 @@ import { articleSources } from "../src/features/articles/articleSources.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
   articleMetadata,
+  articleSchemas,
   canonicalUrl,
   notFoundMetadata,
   organizationSchema,
   productMetadata,
   productSchemas,
+  serializeJsonLd,
   staticMetadata,
 } from "../src/app/seoMetadata.ts";
 
@@ -52,7 +54,8 @@ for (const pathname of [...paths, "/404"]) {
   if (!metadata) throw new Error(`Missing metadata for ${pathname}`);
 
   const schemas = pathname === "/" ? [organizationSchema]
-    : product ? productSchemas(product) : [];
+    : product ? productSchemas(product)
+      : article ? articleSchemas(article) : [];
   const { markup, products } = await renderPage(pathname);
   if (!markup.includes("<h1")) throw new Error(`Missing H1 in ${pathname}`);
 
@@ -71,7 +74,7 @@ for (const pathname of [...paths, "/404"]) {
     "robots",
   );
   const structuredData = schemas.length === 0 ? "" :
-    `<script id="page-json-ld" type="application/ld+json">${JSON.stringify(schemas.length === 1 ? schemas[0] : schemas).replaceAll("<", "\\u003c")}</script>`;
+    `<script id="page-json-ld" type="application/ld+json">${serializeJsonLd(schemas.length === 1 ? schemas[0] : schemas)}</script>`;
   html = replaceExactlyOne(
     html, /<\/head>/g,
     `${isNotFound ? "" : `<link rel="canonical" href="${canonicalUrl(pathname)}" />`}${structuredData}</head>`,

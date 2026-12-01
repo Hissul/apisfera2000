@@ -52,11 +52,43 @@ export function productMetadata(product: Product): SeoMetadata {
   };
 }
 
-export function articleMetadata(article: Pick<Article, "title">): SeoMetadata {
+export function articleMetadata(article: Pick<Article, "title" | "seoDescription">): SeoMetadata {
   return {
     title: `${article.title} | ${siteName}`,
-    description: `Статья «${article.title.replace(/\.+$/, "")}» в разделе «Статьи о пчеловодстве» компании «Аписфера 2000».`,
+    description: article.seoDescription,
   };
+}
+
+export function serializeJsonLd(value: object | readonly object[]): string {
+  return JSON.stringify(value).replaceAll("<", "\\u003c");
+}
+
+export function articleSchemas(article: Pick<Article, "slug" | "title" | "seoDescription" | "authorNames">): object[] {
+  const url = canonicalUrl(`/science/${article.slug}`);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Главная", item: canonicalUrl("/") },
+        { "@type": "ListItem", position: 2, name: "Статьи о пчеловодстве", item: canonicalUrl("/science") },
+        { "@type": "ListItem", position: 3, name: article.title, item: url },
+      ],
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": `${url}#article`,
+      headline: article.title,
+      description: article.seoDescription,
+      url,
+      mainEntityOfPage: { "@type": "WebPage", "@id": url },
+      publisher: { "@type": "Organization", name: siteName, url: canonicalUrl("/") },
+      ...(article.authorNames.length > 0 ? {
+        author: article.authorNames.map((name) => ({ "@type": "Person", name })),
+      } : {}),
+    },
+  ];
 }
 
 export const organizationSchema = {

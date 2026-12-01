@@ -5,12 +5,14 @@ import { useHydratedProducts } from "../features/products/productHydrationContex
 import { articleSources } from "../features/articles/articleSources";
 import {
   articleMetadata,
+  articleSchemas,
   canonicalUrl,
   normalizePathname,
   notFoundMetadata,
   organizationSchema,
   productMetadata,
   productSchemas,
+  serializeJsonLd,
   staticMetadata,
   type SeoMetadata,
 } from "./seoMetadata";
@@ -42,7 +44,7 @@ function setMetadata(metadata: SeoMetadata, pathname: string | null, schemas: re
     const script = document.createElement("script");
     script.id = "page-json-ld";
     script.type = "application/ld+json";
-    script.textContent = JSON.stringify(schemas.length === 1 ? schemas[0] : schemas);
+    script.textContent = serializeJsonLd(schemas.length === 1 ? schemas[0] : schemas);
     document.head.append(script);
   }
 }
@@ -63,7 +65,7 @@ export function PageMetadata() {
 
     if (articleSlug) {
       const article = articleSources.find((item) => item.slug === articleSlug);
-      if (article) setMetadata(articleMetadata(article), `/science/${article.slug}`);
+      if (article) setMetadata(articleMetadata(article), `/science/${article.slug}`, articleSchemas(article));
       else setMetadata(notFoundMetadata, null);
       return;
     }

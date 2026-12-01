@@ -6,6 +6,7 @@ import { onlineStores, retailDealers } from "../src/features/dealers/dealerData.
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
   articleMetadata,
+  articleSchemas,
   canonicalUrl,
   organizationSchema,
   productMetadata,
@@ -66,6 +67,18 @@ test(`SSG: пятнадцать маршрутов имеют собственн
     const schemas = matching(html, /<script id="page-json-ld" type="application\/ld\+json">([\s\S]*?)<\/script>/g);
     if (pathname === "/") assert.deepEqual(schemas.map(JSON.parse), [organizationSchema]);
     else if (product) assert.deepEqual(schemas.map(JSON.parse), [productSchemas(product)]);
+    else if (article) {
+      assert.deepEqual(schemas.map(JSON.parse), [articleSchemas(article)], pathname);
+      const [breadcrumbs, details] = JSON.parse(schemas[0]);
+      assert.equal(details.headline, unescapeHtml(matching(main, /<h1\b[^>]*>([^<]*)<\/h1>/g)[0]));
+      assert.equal(details.url, canonicalUrl(pathname));
+      assert.equal(details.mainEntityOfPage["@id"], canonicalUrl(pathname));
+      assert.equal(details.description, metadata.description);
+      assert.equal(breadcrumbs.itemListElement[2].name, article.title);
+      assert.deepEqual(details.author.map(({ name }) => name), article.authorNames);
+      assert.ok(!("datePublished" in details) && !("dateModified" in details));
+      assert.ok(!schemas[0].includes(article.checkedAt));
+    }
     else assert.deepEqual(schemas, []);
 
     const initialData = matching(html, /<script id="ssg-product-data" type="application\/json">([\s\S]*?)<\/script>/g);

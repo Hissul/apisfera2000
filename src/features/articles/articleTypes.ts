@@ -17,6 +17,8 @@ export type Article = {
   slug: string;
   title: string;
   originalTitle?: string;
+  seoDescription: string;
+  authorNames: readonly string[];
   sourceUrl: string;
   checkedAt: string;
   blocks: readonly ArticleBlock[];

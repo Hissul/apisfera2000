@@ -87,6 +87,9 @@ export function parseArticleText(raw: string, source: ArticleSource, structure: 
   if (authors.some((name) => !name) || (structure.organizationLine !== undefined && !organization)) {
     throw new Error(`Missing article attribution: ${source.slug}`);
   }
+  if (source.authorNames.some((name) => !authors.join(" ").includes(name))) {
+    throw new Error(`Article author does not match visible attribution: ${source.slug}`);
+  }
   for (let index = bodyEnd; index < lines.length; index++) {
     if (lines[index]?.trim() && !metadataLines.includes(index)) {
       throw new Error(`Unrendered attribution line: ${source.slug}:${index}`);

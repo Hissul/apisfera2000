@@ -5,10 +5,12 @@ import { articleSources } from "../src/features/articles/articleSources.ts";
 import { localProducts } from "../src/features/products/localProducts.ts";
 import {
   articleMetadata,
+  articleSchemas,
   canonicalUrl,
   notFoundMetadata,
   productMetadata,
   productSchemas,
+  serializeJsonLd,
   staticMetadata,
 } from "../src/app/seoMetadata.ts";
 
@@ -44,6 +46,41 @@ test("структурированные данные не содержат пр
     assert.ok(!("offers" in details));
     assert.ok(!("aggregateRating" in details));
   }
+});
+
+test("статьи имеют индивидуальные описания и достоверные структурированные данные", () => {
+  const descriptions = articleSources.map((article) => articleMetadata(article).description);
+  assert.equal(new Set(descriptions).size, 4);
+  for (const article of articleSources) {
+    const url = canonicalUrl(`/science/${article.slug}`);
+    const metadata = articleMetadata(article);
+    assert.equal(metadata.description, article.seoDescription);
+    assert.ok(metadata.description.length >= 120 && metadata.description.length <= 180, article.slug);
+    assert.ok(!metadata.description.startsWith("Статья «"), article.slug);
+    const [breadcrumbs, details] = articleSchemas(article);
+    assert.equal(breadcrumbs["@type"], "BreadcrumbList");
+    assert.deepEqual(breadcrumbs.itemListElement.map(({ position, name, item }) => ({ position, name, item })), [
+      { position: 1, name: "Главная", item: canonicalUrl("/") },
+      { position: 2, name: "Статьи о пчеловодстве", item: canonicalUrl("/science") },
+      { position: 3, name: article.title, item: url },
+    ]);
+    assert.equal(details["@type"], "Article");
+    assert.equal(details["@id"], `${url}#article`);
+    assert.equal(details.headline, article.title);
+    assert.equal(details.description, metadata.description);
+    assert.equal(details.url, url);
+    assert.equal(details.mainEntityOfPage["@id"], url);
+    assert.equal(details.publisher.name, "Аписфера 2000");
+    assert.deepEqual(details.author?.map(({ name }) => name), article.authorNames);
+    for (const field of ["datePublished", "dateModified", "image", "aggregateRating", "review"]) {
+      assert.ok(!(field in details), `${article.slug}: unexpected ${field}`);
+    }
+    assert.ok(!JSON.stringify(details).includes(article.checkedAt), article.slug);
+  }
+  const unsafe = { "@type": "Article", headline: "</script><script>alert(1)</script>" };
+  const serialized = serializeJsonLd(unsafe);
+  assert.ok(!serialized.includes("</script>"));
+  assert.deepEqual(JSON.parse(serialized), unsafe);
 });
 
 test("sitemap содержит только существующие маршруты, robots указывает sitemap", async () => {
