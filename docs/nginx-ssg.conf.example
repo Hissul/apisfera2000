@@ -55,6 +55,7 @@ location ^~ /documents/ {
 }
 location = /sitemap.xml { try_files $uri =404; }
 location = /robots.txt { try_files $uri =404; }
+location = /favicon.ico { try_files $uri =404; }
 
 # No SPA fallback: unknown paths must keep HTTP 404.
 location / { return 404; }

@@ -32,10 +32,12 @@ export function CompanySummary() {
       <div className="home-shell home-story__grid">
         <div className="home-story__visual" data-reveal="media">
           <img
-            src="/images/company/company-pexels-optimized.webp"
+            src="/images/company/company-960.webp"
+            srcSet="/images/company/company-480.webp 480w, /images/company/company-768.webp 768w, /images/company/company-960.webp 960w, /images/company/company-1280.webp 1280w, /images/company/company-1600.webp 1600w, /images/company/company-1920.webp 1920w"
+            sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 64px), min(calc((100vw - 64px - clamp(34px, 4.5vw, 68px)) * 0.636), 730px)"
             alt="Пчеловод осматривает рамку с сотами"
-            width="3200"
-            height="2133"
+            width="960"
+            height="640"
             loading="lazy"
             decoding="async"
           />
@@ -66,10 +68,12 @@ export function CompanyScience() {
         </div>
         <div className="home-science__visual" data-reveal="media">
           <img
-            src="/images/company/research-pexels-optimized.webp"
+            src="/images/company/research-960.webp"
+            srcSet="/images/company/research-480.webp 480w, /images/company/research-768.webp 768w, /images/company/research-960.webp 960w, /images/company/research-1280.webp 1280w, /images/company/research-1600.webp 1600w"
+            sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 900px) calc(100vw - 64px), min(calc((100vw - 64px - clamp(40px, 6vw, 86px)) * 0.5), 565px)"
             alt="Исследователь изучает образец с помощью микроскопа"
-            width="2400"
-            height="3600"
+            width="960"
+            height="1440"
             loading="lazy"
             decoding="async"
           />

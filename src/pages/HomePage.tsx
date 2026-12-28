@@ -14,16 +14,25 @@ export function HomePage() {
   return (
     <div className="home-page" ref={pageRef}>
       <section className="home-hero" aria-labelledby="home-hero-title">
-        <img
-          className="home-hero__image"
-          src="/images/hero/hero-pexels-optimized.jpg"
-          alt="Пчёлы на сотах"
-          width="3200"
-          height="2133"
-          fetchPriority="high"
-          loading="eager"
-          decoding="async"
-        />
+        <picture>
+          <source
+            media="(max-width: 600px)"
+            srcSet="/images/hero/hero-mobile-640.webp 640w, /images/hero/hero-mobile-960.webp 960w, /images/hero/hero-mobile-1280.webp 1280w, /images/hero/hero-mobile-1600.webp 1600w, /images/hero/hero-mobile-1800.webp 1800w"
+            sizes="600px"
+          />
+          <img
+            className="home-hero__image"
+            src="/images/hero/hero-1440.webp"
+            srcSet="/images/hero/hero-1120.webp 1120w, /images/hero/hero-1440.webp 1440w, /images/hero/hero-1920.webp 1920w, /images/hero/hero-2560.webp 2560w, /images/hero/hero-3200.webp 3200w"
+            sizes="(max-width: 760px) 975px, max(100vw, clamp(870px, 106.5vh, 1140px))"
+            alt="Пчёлы на сотах"
+            width="1440"
+            height="960"
+            fetchPriority="high"
+            loading="eager"
+            decoding="async"
+          />
+        </picture>
         <div className="home-hero__shade" aria-hidden="true" />
         <div className="home-shell home-hero__inner">
           <div className="home-hero__content">
